@@ -1,0 +1,219 @@
+{
+  "timestamp": "2026-02-10T18:07:44.995348",
+  "data": {
+    "cpu_load": {
+      "value": 27.633333333,
+      "timestamp": 1770764864,
+      "human_time": "18:07:44"
+    },
+    "if_in_octets": {
+      "value": 29.635976326,
+      "timestamp": 1770764864,
+      "human_time": "18:07:44"
+    },
+    "if_out_octets": {
+      "value": 43.56424664,
+      "timestamp": 1770764864,
+      "human_time": "18:07:44"
+    },
+    "if_in_errors": {
+      "value": 0.0,
+      "timestamp": 1770764864,
+      "human_time": "18:07:44"
+    },
+    "if_in_ucast_pkts": {
+      "value": 0.29321251718,
+      "timestamp": 1770764864,
+      "human_time": "18:07:44"
+    },
+    "icmp_rtt": {
+      "value": 90.773333333,
+      "timestamp": 1770764864,
+      "human_time": "18:07:44"
+    },
+    "tcp_connections": {
+      "value": 57.0,
+      "timestamp": 1770764864,
+      "human_time": "18:07:44"
+    }
+  },
+  "anomalies": {
+    "cpu_load": {
+      "value": 27.633333333,
+      "range_check": {
+        "is_normal": true,
+        "reason": "in_range"
+      },
+      "stat_check": {
+        "is_normal": true,
+        "reason": "within_3sigma",
+        "severity": "normal"
+      },
+      "ml_check": {
+        "is_normal": true,
+        "score": -0.5979954663555118,
+        "reason": "ml_normal"
+      },
+      "trend_check": {
+        "is_normal": true,
+        "reason": "normal_trend"
+      },
+      "anomaly_score": 0,
+      "is_anomaly": false,
+      "reasons": []
+    },
+    "if_in_octets": {
+      "value": 29.635976326,
+      "range_check": {
+        "is_normal": true,
+        "reason": "in_range"
+      },
+      "stat_check": {
+        "is_normal": true,
+        "reason": "within_3sigma",
+        "severity": "normal"
+      },
+      "ml_check": {
+        "is_normal": true,
+        "score": -0.6356404005676208,
+        "reason": "ml_normal"
+      },
+      "trend_check": {
+        "is_normal": true,
+        "reason": "normal_trend"
+      },
+      "anomaly_score": 0,
+      "is_anomaly": false,
+      "reasons": []
+    },
+    "if_out_octets": {
+      "value": 43.56424664,
+      "range_check": {
+        "is_normal": true,
+        "reason": "in_range"
+      },
+      "stat_check": {
+        "is_normal": true,
+        "reason": "within_3sigma",
+        "severity": "normal"
+      },
+      "ml_check": {
+        "is_normal": true,
+        "score": -0.48153076626210745,
+        "reason": "ml_normal"
+      },
+      "trend_check": {
+        "is_normal": true,
+        "reason": "normal_trend"
+      },
+      "anomaly_score": 0,
+      "is_anomaly": false,
+      "reasons": []
+    },
+    "if_in_errors": {
+      "value": 0.0,
+      "range_check": {
+        "is_normal": true,
+        "reason": "in_range"
+      },
+      "stat_check": {
+        "is_normal": true,
+        "reason": "within_3sigma",
+        "severity": "normal"
+      },
+      "ml_check": {
+        "is_normal": true,
+        "score": 0.0,
+        "reason": "no_model"
+      },
+      "trend_check": {
+        "is_normal": true,
+        "reason": "normal_trend"
+      },
+      "anomaly_score": 0,
+      "is_anomaly": false,
+      "reasons": []
+    },
+    "if_in_ucast_pkts": {
+      "value": 0.29321251718,
+      "range_check": {
+        "is_normal": true,
+        "reason": "in_range"
+      },
+      "stat_check": {
+        "is_normal": true,
+        "reason": "within_3sigma",
+        "severity": "normal"
+      },
+      "ml_check": {
+        "is_normal": true,
+        "score": -0.6255932021039475,
+        "reason": "ml_normal"
+      },
+      "trend_check": {
+        "is_normal": true,
+        "reason": "normal_trend"
+      },
+      "anomaly_score": 0,
+      "is_anomaly": false,
+      "reasons": []
+    },
+    "icmp_rtt": {
+      "value": 90.773333333,
+      "range_check": {
+        "is_normal": true,
+        "reason": "in_range"
+      },
+      "stat_check": {
+        "is_normal": true,
+        "reason": "within_3sigma",
+        "severity": "normal"
+      },
+      "ml_check": {
+        "is_normal": true,
+        "score": -0.5424037189924242,
+        "reason": "ml_normal"
+      },
+      "trend_check": {
+        "is_normal": true,
+        "reason": "normal_trend"
+      },
+      "anomaly_score": 0,
+      "is_anomaly": false,
+      "reasons": []
+    },
+    "tcp_connections": {
+      "value": 57.0,
+      "range_check": {
+        "is_normal": true,
+        "reason": "in_range"
+      },
+      "stat_check": {
+        "is_normal": true,
+        "reason": "within_3sigma",
+        "severity": "normal"
+      },
+      "ml_check": {
+        "is_normal": true,
+        "score": -0.5998862398860444,
+        "reason": "ml_normal"
+      },
+      "trend_check": {
+        "is_normal": true,
+        "reason": "normal_trend"
+      },
+      "anomaly_score": 0,
+      "is_anomaly": false,
+      "reasons": []
+    },
+    "combined": {
+      "score": -0.5375438943998488,
+      "is_anomaly": false,
+      "reasons": []
+    }
+  },
+  "anomaly_detected": false,
+  "anomaly_metrics": [],
+  "anomaly_count": 0,
+  "detection_method": "advanced_multi_layer"
+}

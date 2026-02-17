@@ -1,0 +1,65 @@
+{
+  "cpu_load": {
+    "timestamps": [
+      "2026-02-11 06:55:00"
+    ],
+    "values": [
+      160.41843972
+    ],
+    "latest": 160.41843972
+  },
+  "if_in_octets": {
+    "timestamps": [
+      "2026-02-11 06:55:00"
+    ],
+    "values": [
+      216.75425532
+    ],
+    "latest": 216.75425532
+  },
+  "if_out_octets": {
+    "timestamps": [
+      "2026-02-11 06:55:00"
+    ],
+    "values": [
+      110.38567376
+    ],
+    "latest": 110.38567376
+  },
+  "if_in_errors": {
+    "timestamps": [
+      "2026-02-11 06:55:00"
+    ],
+    "values": [
+      0.0
+    ],
+    "latest": 0.0
+  },
+  "if_in_ucast_pkts": {
+    "timestamps": [
+      "2026-02-11 06:55:00"
+    ],
+    "values": [
+      1.9624468085
+    ],
+    "latest": 1.9624468085
+  },
+  "icmp_rtt": {
+    "timestamps": [
+      "2026-02-11 06:55:00"
+    ],
+    "values": [
+      66.0
+    ],
+    "latest": 66.0
+  },
+  "tcp_connections": {
+    "timestamps": [
+      "2026-02-11 06:55:00"
+    ],
+    "values": [
+      57.556737589
+    ],
+    "latest": 57.556737589
+  }
+}

@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenNMS Anomaly Detection Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-2.20.0.min.js"></script>
+    <script src="https://cdn.socket.io/4.5.0/socket.io.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --success-color: #27ae60;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            padding-top: 20px;
+        }
+        
+        .dashboard-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .metric-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+            height: 100%;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .metric-card.anomaly {
+            border-left: 4px solid var(--danger-color);
+            animation: pulse 2s infinite;
+        }
+        
+        .metric-card.normal {
+            border-left: 4px solid var(--success-color);
+        }
+        
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .metric-label {
+            font-size: 14px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .anomaly-alert {
+            animation: alertPulse 1s infinite;
+            background-color: rgba(231, 76, 60, 0.1);
+            border: 1px solid var(--danger-color);
+        }
+        
+        @keyframes alertPulse {
+            0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(231, 76, 60, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.8; }
+            100% { opacity: 1; }
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .status-badge {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        
+        .status-normal {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .status-anomaly {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        .last-updated {
+            font-size: 12px;
+            color: #999;
+            text-align: right;
+        }
+        
+        .control-panel {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        #timelineChart, #metricsChart {
+            height: 300px;
+        }
+        
+        .history-item {
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            background-color: #f8f9fa;
+            border-left: 3px solid #dee2e6;
+        }
+        
+        .history-item.anomaly {
+            border-left-color: var(--danger-color);
+            background-color: rgba(231, 76, 60, 0.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1><i class="fas fa-shield-alt"></i> OpenNMS Anomaly Detection Dashboard</h1>
+                    <p class="mb-0">Real-time monitoring with Isolation Forest anomaly detection</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="last-updated">
+                        <i class="fas fa-sync-alt"></i> Last updated: <span id="lastUpdate">--:--:--</span>
+                    </div>
+                    <div class="mt-2">
+                        <span class="status-badge status-normal" id="systemStatus">System Normal</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alert Panel -->
+        <div class="row mb-3" id="alertPanel" style="display: none;">
+            <div class="col-12">
+                <div class="alert alert-danger anomaly-alert" role="alert">
+                    <h4 class="alert-heading"><i class="fas fa-exclamation-triangle"></i> ANOMALY DETECTED!</h4>
+                    <p id="alertMessage">Multiple anomalies detected in system metrics. Investigate immediately.</p>
+                    <hr>
+                    <p class="mb-0" id="alertDetails"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="btn-group" role="group">
+                        <button class="btn btn-primary" onclick="runDetection()">
+                            <i class="fas fa-search"></i> Run Detection Now
+                        </button>
+                        <button class="btn btn-success" onclick="trainModels()">
+                            <i class="fas fa-brain"></i> Train Models
+                        </button>
+                        <button class="btn btn-warning" id="simulationToggle" onclick="toggleSimulation()">
+                            <i class="fas fa-bug"></i> Attack Simulation: OFF
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="autoRefresh" checked>
+                        <label class="form-check-label" for="autoRefresh">Auto-refresh (5 min)</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metrics Cards -->
+        <div class="row" id="metricsRow">
+            <!-- Metrics cards will be dynamically inserted here -->
+        </div>
+
+        <!-- Charts -->
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="chart-container">
+                    <h5><i class="fas fa-chart-line"></i> Metrics Timeline</h5>
+                    <div id="timelineChart"></div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="chart-container">
+                    <h5><i class="fas fa-exclamation-circle"></i> Anomaly Scores</h5>
+                    <div id="metricsChart"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History and Details -->
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <h5><i class="fas fa-history"></i> Detection History</h5>
+                    <div id="historyList" style="max-height: 300px; overflow-y: auto;">
+                        <!-- History items will be dynamically inserted here -->
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <h5><i class="fas fa-info-circle"></i> System Information</h5>
+                    <div id="systemInfo">
+                        <p><i class="fas fa-microchip"></i> <strong>Metrics Monitored:</strong> <span id="monitoredCount">7</span></p>
+                        <p><i class="fas fa-robot"></i> <strong>Models Trained:</strong> <span id="modelsCount">0</span></p>
+                        <p><i class="fas fa-clock"></i> <strong>Detection Interval:</strong> 5 minutes</p>
+                        <p><i class="fas fa-database"></i> <strong>Data Source:</strong> OpenNMS RRD Files</p>
+                        <p><i class="fas fa-brain"></i> <strong>Algorithm:</strong> Isolation Forest</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let socket;
+        let lastUpdate = new Date();
+        let currentData = {};
+        let anomalyHistory = [];
+        let autoRefreshInterval;
+
+        // Initialize WebSocket connection
+        function initWebSocket() {
+            socket = io();
+            
+            socket.on('connect', function() {
+                console.log('Connected to server');
+                updateStatus('Connected', 'success');
+            });
+            
+            socket.on('disconnect', function() {
+                console.log('Disconnected from server');
+                updateStatus('Disconnected', 'danger');
+            });
+            
+            socket.on('anomaly_update', function(data) {
+                console.log('Received update:', data);
+                updateDashboard(data);
+            });
+            
+            socket.on('connected', function(data) {
+                console.log('Server connection confirmed:', data.message);
+                // Request initial data
+                socket.emit('request_update');
+            });
+        }
+
+        // Update dashboard with new data
+        function updateDashboard(data) {
+            lastUpdate = new Date();
+            document.getElementById('lastUpdate').textContent = 
+                lastUpdate.toLocaleTimeString();
+            
+            currentData = data;
+            
+            // Update metrics cards
+            updateMetricsCards(data);
+            
+            // Update charts
+            updateCharts(data);
+            
+            // Update history
+            updateHistory(data);
+            
+            // Update system status
+            updateSystemStatus(data);
+            
+            // Show/hide alert panel
+            if (data.anomaly_detected) {
+                showAlert(data);
+            } else {
+                hideAlert();
+            }
+        }
+
+        // Update metrics cards
+        function updateMetricsCards(data) {
+            const metricsRow = document.getElementById('metricsRow');
+            metricsRow.innerHTML = '';
+            
+            if (!data.data) return;
+            
+            const metrics = {
+                'cpu_load': { label: 'CPU Load', unit: '', icon: 'microchip' },
+                'if_in_octets': { label: 'Incoming Traffic', unit: 'bps', icon: 'download' },
+                'if_out_octets': { label: 'Outgoing Traffic', unit: 'bps', icon: 'upload' },
+                'if_in_errors': { label: 'Input Errors', unit: '/s', icon: 'exclamation-triangle' },
+                'if_in_ucast_pkts': { label: 'Unicast Packets', unit: 'pps', icon: 'network-wired' },
+                'icmp_rtt': { label: 'ICMP RTT', unit: 'ms', icon: 'signal' },
+                'tcp_connections': { label: 'TCP Connections', unit: '', icon: 'link' }
+            };
+            
+            Object.keys(metrics).forEach(metricKey => {
+                if (data.data[metricKey]) {
+                    const metric = data.data[metricKey];
+                    const config = metrics[metricKey];
+                    const anomaly = data.anomalies?.[metricKey];
+                    
+                    let value = metric.value.toFixed(2);
+                    let unit = config.unit;
+                    
+                    // Format values
+                    if (metricKey.includes('octets')) {
+                        value = formatBytesPerSecond(metric.value);
+                    } else if (metricKey === 'icmp_rtt') {
+                        value = metric.value.toFixed(1);
+                    }
+                    
+                    const isAnomaly = anomaly?.is_anomaly || false;
+                    const anomalyScore = anomaly?.score?.toFixed(3) || 'N/A';
+                    
+                    const cardHtml = `
+                        <div class="col-xl-3 col-lg-4 col-md-6">
+                            <div class="metric-card ${isAnomaly ? 'anomaly' : 'normal'}">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <div class="metric-label">
+                                            <i class="fas fa-${config.icon}"></i> ${config.label}
+                                        </div>
+                                        <div class="metric-value">${value} ${unit}</div>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="status-badge ${isAnomaly ? 'status-anomaly' : 'status-normal'}">
+                                            ${isAnomaly ? 'ANOMALY' : 'NORMAL'}
+                                        </span>
+                                        <div class="mt-1">
+                                            <small>Score: ${anomalyScore}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <small><i class="far fa-clock"></i> ${metric.human_time || ''}</small>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    metricsRow.innerHTML += cardHtml;
+                }
+            });
+        }
+
+        // Update charts
+        function updateCharts(data) {
+            // Update timeline chart
+            fetch('/api/metrics/historical?hours=6')
+                .then(response => response.json())
+                .then(historicalData => {
+                    if (historicalData.success) {
+                        updateTimelineChart(historicalData.data);
+                    }
+                });
+            
+            // Update anomaly scores chart
+            updateAnomalyScoresChart(data.anomalies);
+        }
+
+        // Update timeline chart
+        function updateTimelineChart(historicalData) {
+            const traces = [];
+            
+            if (historicalData) {
+                Object.keys(historicalData).forEach(metric => {
+                    const data = historicalData[metric];
+                    if (data.timestamps && data.values) {
+                        traces.push({
+                            x: data.timestamps,
+                            y: data.values,
+                            name: metric.replace(/_/g, ' ').toUpperCase(),
+                            mode: 'lines',
+                            line: { width: 2 }
+                        });
+                    }
+                });
+            }
+            
+            const layout = {
+                title: 'Metrics Timeline (Last 6 Hours)',
+                xaxis: { title: 'Time' },
+                yaxis: { title: 'Value' },
+                height: 300,
+                margin: { t: 30, r: 10, l: 50, b: 50 },
+                showlegend: true,
+                legend: { orientation: 'h', y: -0.2 }
+            };
+            
+            Plotly.newPlot('timelineChart', traces, layout);
+        }
+
+        // Update anomaly scores chart
+        function updateAnomalyScoresChart(anomalies) {
+            if (!anomalies) return;
+            
+            const metrics = [];
+            const scores = [];
+            const colors = [];
+            
+            Object.keys(anomalies).forEach(metric => {
+                if (metric !== 'combined') {
+                    const anomaly = anomalies[metric];
+                    metrics.push(metric.replace(/_/g, ' ').toUpperCase());
+                    scores.push(Math.abs(anomaly.score || 0));
+                    colors.push(anomaly.is_anomaly ? '#e74c3c' : '#2ecc71');
+                }
+            });
+            
+            const trace = {
+                x: metrics,
+                y: scores,
+                type: 'bar',
+                marker: { color: colors },
+                text: scores.map(s => s.toFixed(3)),
+                textposition: 'auto'
+            };
+            
+            const layout = {
+                title: 'Anomaly Detection Scores',
+                xaxis: { title: 'Metric', tickangle: -45 },
+                yaxis: { title: 'Anomaly Score' },
+                height: 300,
+                margin: { t: 30, r: 10, l: 50, b: 100 }
+            };
+            
+            Plotly.newPlot('metricsChart', [trace], layout);
+        }
+
+        // Update history list
+        function updateHistory(data) {
+            const historyList = document.getElementById('historyList');
+            
+            // Add new entry to beginning
+            const historyItem = document.createElement('div');
+            historyItem.className = `history-item ${data.anomaly_detected ? 'anomaly' : ''}`;
+            
+            const time = new Date(data.timestamp).toLocaleTimeString();
+            const status = data.anomaly_detected ? 'ANOMALY' : 'Normal';
+            const icon = data.anomaly_detected ? 'exclamation-triangle' : 'check-circle';
+            
+            historyItem.innerHTML = `
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <i class="fas fa-${icon}"></i> <strong>${status}</strong>
+                    </div>
+                    <div>${time}</div>
+                </div>
+                ${data.anomaly_detected ? '<small>Anomalies detected in system metrics</small>' : ''}
+            `;
+            
+            historyList.insertBefore(historyItem, historyList.firstChild);
+            
+            // Keep only last 20 items
+            while (historyList.children.length > 20) {
+                historyList.removeChild(historyList.lastChild);
+            }
+            
+            // Update system info
+            updateSystemInfo();
+        }
+
+        // Update system status
+        function updateSystemStatus(data) {
+            const statusElement = document.getElementById('systemStatus');
+            const systemStatus = document.querySelector('.status-badge');
+            
+            if (data.anomaly_detected) {
+                statusElement.textContent = 'ANOMALY DETECTED';
+                systemStatus.className = 'status-badge status-anomaly';
+            } else {
+                statusElement.textContent = 'System Normal';
+                systemClass = 'status-badge status-normal';
+            }
+        }
+
+        // Show alert
+        function showAlert(data) {
+            const alertPanel = document.getElementById('alertPanel');
+            const alertMessage = document.getElementById('alertMessage');
+            const alertDetails = document.getElementById('alertDetails');
+            
+            // Count anomalies
+            const anomalyCount = Object.values(data.anomalies || {}).filter(a => a.is_anomaly).length;
+            
+            alertMessage.textContent = `${anomalyCount} anomaly(ies) detected in system metrics.`;
+            
+            // List affected metrics
+            const affectedMetrics = [];
+            Object.keys(data.anomalies || {}).forEach(metric => {
+                if (data.anomalies[metric].is_anomaly && metric !== 'combined') {
+                    affectedMetrics.push(metric.replace(/_/g, ' '));
+                }
+            });
+            
+            alertDetails.textContent = `Affected: ${affectedMetrics.join(', ')}`;
+            
+            alertPanel.style.display = 'block';
+            
+            // Play alert sound (optional)
+            playAlertSound();
+        }
+
+        // Hide alert
+        function hideAlert() {
+            document.getElementById('alertPanel').style.display = 'none';
+        }
+
+        // Update system info
+        function updateSystemInfo() {
+            fetch('/api/system/status')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('monitoredCount').textContent = 
+                            data.status.metrics_available.length;
+                        document.getElementById('modelsCount').textContent = 
+                            data.status.models_trained ? '8' : '0';
+                    }
+                });
+        }
+
+        // Format bytes per second
+        function formatBytesPerSecond(bytes) {
+            if (bytes >= 1000000000) {
+                return (bytes / 1000000000).toFixed(2) + ' Gbps';
+            } else if (bytes >= 1000000) {
+                return (bytes / 1000000).toFixed(2) + ' Mbps';
+            } else if (bytes >= 1000) {
+                return (bytes / 1000).toFixed(2) + ' Kbps';
+            } else {
+                return bytes.toFixed(2) + ' bps';
+            }
+        }
+
+        // Play alert sound
+        function playAlertSound() {
+            // Create audio context for alert sound
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 1);
+            } catch (e) {
+                console.log('Audio context not supported');
+            }
+        }
+
+        // Update status indicator
+        function updateStatus(message, type) {
+            const statusElement = document.getElementById('connectionStatus');
+            if (statusElement) {
+                statusElement.textContent = message;
+                statusElement.className = `badge bg-${type}`;
+            }
+        }
+
+        // Run detection manually
+        function runDetection() {
+            fetch('/api/anomalies/detect')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        console.log('Manual detection completed:', data);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error running detection:', error);
+                });
+        }
+
+        // Train models
+        function trainModels() {
+            fetch('/api/models/train', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                    if (data.success) {
+                        updateSystemInfo();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error training models:', error);
+                });
+        }
+
+        // Toggle simulation mode
+        function toggleSimulation() {
+            const button = document.getElementById('simulationToggle');
+            const currentState = button.textContent.includes('OFF');
+            
+            fetch('/api/settings/simulation', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ enabled: currentState })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    button.innerHTML = `<i class="fas fa-bug"></i> Attack Simulation: ${currentState ? 'ON' : 'OFF'}`;
+                    button.className = `btn btn-${currentState ? 'danger' : 'warning'}`;
+                }
+            })
+            .catch(error => {
+                console.error('Error toggling simulation:', error);
+            });
+        }
+
+        // Initialize auto-refresh
+        function initAutoRefresh() {
+            const autoRefreshCheckbox = document.getElementById('autoRefresh');
+            
+            autoRefreshCheckbox.addEventListener('change', function() {
+                if (this.checked) {
+                    autoRefreshInterval = setInterval(() => {
+                        runDetection();
+                    }, 300000); // 5 minutes
+                } else {
+                    clearInterval(autoRefreshInterval);
+                }
+            });
+            
+            // Start auto-refresh by default
+            if (autoRefreshCheckbox.checked) {
+                autoRefreshInterval = setInterval(() => {
+                    runDetection();
+                }, 300000);
+            }
+        }
+
+        // Initialize dashboard
+        function initDashboard() {
+            initWebSocket();
+            initAutoRefresh();
+            updateSystemInfo();
+            
+            // Load initial data
+            fetch('/api/metrics/current')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        updateDashboard({
+                            timestamp: new Date().toISOString(),
+                            data: data.data,
+                            anomalies: {},
+                            anomaly_detected: false
+                        });
+                    }
+                });
+            
+            // Load history
+            fetch('/api/anomalies/history')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        anomalyHistory = data.history;
+                    }
+                });
+        }
+
+        // Start dashboard when page loads
+        document.addEventListener('DOMContentLoaded', initDashboard);
+    </script>
+</body>
+</html>

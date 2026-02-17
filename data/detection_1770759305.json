@@ -1,0 +1,99 @@
+{
+  "timestamp": "2026-02-10T16:35:05.339335",
+  "data": {
+    "cpu_load": {
+      "value": 190.32,
+      "timestamp": 1770759302,
+      "human_time": "16:35:02"
+    },
+    "if_in_octets": {
+      "value": 118.51745575,
+      "timestamp": 1770759302,
+      "human_time": "16:35:02"
+    },
+    "if_out_octets": {
+      "value": 54.916879188,
+      "timestamp": 1770759302,
+      "human_time": "16:35:02"
+    },
+    "if_in_errors": {
+      "value": 0.0,
+      "timestamp": 1770759302,
+      "human_time": "16:35:02"
+    },
+    "if_in_ucast_pkts": {
+      "value": 0.45080445338,
+      "timestamp": 1770759302,
+      "human_time": "16:35:02"
+    },
+    "icmp_rtt": {
+      "value": 539.21,
+      "timestamp": 1770759302,
+      "human_time": "16:35:02"
+    },
+    "tcp_connections": {
+      "value": 59.28,
+      "timestamp": 1770759302,
+      "human_time": "16:35:02"
+    }
+  },
+  "anomalies": {
+    "cpu_load": {
+      "value": 190.32,
+      "score": -0.7278305377651972,
+      "is_anomaly": true,
+      "prediction": -1,
+      "threshold": -0.5
+    },
+    "if_in_octets": {
+      "value": 118.51745575,
+      "score": -0.5433507594684238,
+      "is_anomaly": true,
+      "prediction": 1,
+      "threshold": -0.5
+    },
+    "if_out_octets": {
+      "value": 54.916879188,
+      "score": -0.4933847137506078,
+      "is_anomaly": false,
+      "prediction": 1,
+      "threshold": -0.5
+    },
+    "if_in_errors": {
+      "value": 0.0,
+      "score": -0.49999999999999956,
+      "is_anomaly": false,
+      "prediction": 1,
+      "threshold": -0.5
+    },
+    "if_in_ucast_pkts": {
+      "value": 0.45080445338,
+      "score": -0.500495838481414,
+      "is_anomaly": true,
+      "prediction": 1,
+      "threshold": -0.5
+    },
+    "icmp_rtt": {
+      "value": 539.21,
+      "score": -0.5499423019237668,
+      "is_anomaly": true,
+      "prediction": 1,
+      "threshold": -0.5
+    },
+    "tcp_connections": {
+      "value": 59.28,
+      "score": -0.5824027008494514,
+      "is_anomaly": true,
+      "prediction": 1,
+      "threshold": -0.5
+    },
+    "combined": {
+      "score": -0.5879684252442805,
+      "is_anomaly": true,
+      "prediction": 1,
+      "threshold": -0.5
+    }
+  },
+  "anomaly_detected": true,
+  "anomaly_count": 6
+}

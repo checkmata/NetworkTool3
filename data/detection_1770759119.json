@@ -1,0 +1,106 @@
+{
+  "timestamp": "2026-02-10T16:31:59.696397",
+  "data": {
+    "cpu_load": {
+      "value": 77.81063517068861,
+      "timestamp": 1770759119,
+      "human_time": "16:31:59",
+      "attack_type": "ddos"
+    },
+    "if_in_octets": {
+      "value": 47229280.8761488,
+      "timestamp": 1770759119,
+      "human_time": "16:31:59",
+      "attack_type": "ddos"
+    },
+    "if_out_octets": {
+      "value": 10348709.950910717,
+      "timestamp": 1770759119,
+      "human_time": "16:31:59",
+      "attack_type": "ddos"
+    },
+    "if_in_errors": {
+      "value": 0.09932728275745621,
+      "timestamp": 1770759119,
+      "human_time": "16:31:59",
+      "attack_type": "ddos"
+    },
+    "if_in_ucast_pkts": {
+      "value": 51217.75385740256,
+      "timestamp": 1770759119,
+      "human_time": "16:31:59",
+      "attack_type": "ddos"
+    },
+    "icmp_rtt": {
+      "value": 0.5431109090557403,
+      "timestamp": 1770759119,
+      "human_time": "16:31:59",
+      "attack_type": "ddos"
+    },
+    "tcp_connections": {
+      "value": 1007.444930387145,
+      "timestamp": 1770759119,
+      "human_time": "16:31:59",
+      "attack_type": "ddos"
+    }
+  },
+  "anomalies": {
+    "cpu_load": {
+      "value": 77.81063517068861,
+      "score": -0.6405872026219982,
+      "is_anomaly": true,
+      "prediction": 1,
+      "threshold": -0.5
+    },
+    "if_in_octets": {
+      "value": 47229280.8761488,
+      "score": -0.8393771230638799,
+      "is_anomaly": true,
+      "prediction": -1,
+      "threshold": -0.5
+    },
+    "if_out_octets": {
+      "value": 10348709.950910717,
+      "score": -0.47061857297907,
+      "is_anomaly": false,
+      "prediction": 1,
+      "threshold": -0.5
+    },
+    "if_in_errors": {
+      "value": 0.09932728275745621,
+      "score": -0.49999999999999956,
+      "is_anomaly": false,
+      "prediction": 1,
+      "threshold": -0.5
+    },
+    "if_in_ucast_pkts": {
+      "value": 51217.75385740256,
+      "score": -0.8265555395970271,
+      "is_anomaly": true,
+      "prediction": -1,
+      "threshold": -0.5
+    },
+    "icmp_rtt": {
+      "value": 0.5431109090557403,
+      "score": -0.6798110119952683,
+      "is_anomaly": true,
+      "prediction": -1,
+      "threshold": -0.5
+    },
+    "tcp_connections": {
+      "value": 1007.444930387145,
+      "score": -0.8202240780753762,
+      "is_anomaly": true,
+      "prediction": -1,
+      "threshold": -0.5
+    },
+    "combined": {
+      "score": -0.7476946807584938,
+      "is_anomaly": true,
+      "prediction": -1,
+      "threshold": -0.5
+    }
+  },
+  "anomaly_detected": true,
+  "anomaly_count": 6
+}

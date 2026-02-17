@@ -1,0 +1,106 @@
+{
+  "timestamp": "2026-02-10T16:31:11.424745",
+  "data": {
+    "cpu_load": {
+      "value": 57.11707391841483,
+      "timestamp": 1770759071,
+      "human_time": "16:31:11",
+      "attack_type": "icmp_flood"
+    },
+    "if_in_octets": {
+      "value": 953807.2620340425,
+      "timestamp": 1770759071,
+      "human_time": "16:31:11",
+      "attack_type": "icmp_flood"
+    },
+    "if_out_octets": {
+      "value": 454376.816018244,
+      "timestamp": 1770759071,
+      "human_time": "16:31:11",
+      "attack_type": "icmp_flood"
+    },
+    "if_in_errors": {
+      "value": 0.10054393124740696,
+      "timestamp": 1770759071,
+      "human_time": "16:31:11",
+      "attack_type": "icmp_flood"
+    },
+    "if_in_ucast_pkts": {
+      "value": 918.4865969473993,
+      "timestamp": 1770759071,
+      "human_time": "16:31:11",
+      "attack_type": "icmp_flood"
+    },
+    "icmp_rtt": {
+      "value": 1011.8545513816345,
+      "timestamp": 1770759071,
+      "human_time": "16:31:11",
+      "attack_type": "icmp_flood"
+    },
+    "tcp_connections": {
+      "value": 49.351127573760856,
+      "timestamp": 1770759071,
+      "human_time": "16:31:11",
+      "attack_type": "icmp_flood"
+    }
+  },
+  "anomalies": {
+    "cpu_load": {
+      "value": 57.11707391841483,
+      "score": -0.5703540328669654,
+      "is_anomaly": true,
+      "prediction": 1,
+      "threshold": -0.5
+    },
+    "if_in_octets": {
+      "value": 953807.2620340425,
+      "score": -0.8393771230638799,
+      "is_anomaly": true,
+      "prediction": -1,
+      "threshold": -0.5
+    },
+    "if_out_octets": {
+      "value": 454376.816018244,
+      "score": -0.47061857297907,
+      "is_anomaly": false,
+      "prediction": 1,
+      "threshold": -0.5
+    },
+    "if_in_errors": {
+      "value": 0.10054393124740696,
+      "score": -0.49999999999999956,
+      "is_anomaly": false,
+      "prediction": 1,
+      "threshold": -0.5
+    },
+    "if_in_ucast_pkts": {
+      "value": 918.4865969473993,
+      "score": -0.8265555395970271,
+      "is_anomaly": true,
+      "prediction": -1,
+      "threshold": -0.5
+    },
+    "icmp_rtt": {
+      "value": 1011.8545513816345,
+      "score": -0.8272877392975413,
+      "is_anomaly": true,
+      "prediction": -1,
+      "threshold": -0.5
+    },
+    "tcp_connections": {
+      "value": 49.351127573760856,
+      "score": -0.3995495413633111,
+      "is_anomaly": false,
+      "prediction": 1,
+      "threshold": -0.5
+    },
+    "combined": {
+      "score": -0.6601137001125646,
+      "is_anomaly": true,
+      "prediction": 1,
+      "threshold": -0.5
+    }
+  },
+  "anomaly_detected": true,
+  "anomaly_count": 5
+}

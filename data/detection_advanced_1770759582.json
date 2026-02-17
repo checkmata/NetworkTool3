@@ -1,0 +1,248 @@
+{
+  "timestamp": "2026-02-10T16:39:42.248926",
+  "data": {
+    "cpu_load": {
+      "value": 65.39628230880139,
+      "timestamp": 1770759582,
+      "human_time": "16:39:42",
+      "attack_type": "icmp_flood"
+    },
+    "if_in_octets": {
+      "value": 928634.6784452896,
+      "timestamp": 1770759582,
+      "human_time": "16:39:42",
+      "attack_type": "icmp_flood"
+    },
+    "if_out_octets": {
+      "value": 509640.9797866008,
+      "timestamp": 1770759582,
+      "human_time": "16:39:42",
+      "attack_type": "icmp_flood"
+    },
+    "if_in_errors": {
+      "value": 0.09586541890401593,
+      "timestamp": 1770759582,
+      "human_time": "16:39:42",
+      "attack_type": "icmp_flood"
+    },
+    "if_in_ucast_pkts": {
+      "value": 1056.329079429481,
+      "timestamp": 1770759582,
+      "human_time": "16:39:42",
+      "attack_type": "icmp_flood"
+    },
+    "icmp_rtt": {
+      "value": 1009.0357336619973,
+      "timestamp": 1770759582,
+      "human_time": "16:39:42",
+      "attack_type": "icmp_flood"
+    },
+    "tcp_connections": {
+      "value": 52.65650666384607,
+      "timestamp": 1770759582,
+      "human_time": "16:39:42",
+      "attack_type": "icmp_flood"
+    }
+  },
+  "anomalies": {
+    "cpu_load": {
+      "value": 65.39628230880139,
+      "range_check": {
+        "is_normal": true,
+        "reason": "in_range"
+      },
+      "stat_check": {
+        "is_normal": true,
+        "reason": "within_3sigma",
+        "severity": "normal"
+      },
+      "ml_check": {
+        "is_normal": true,
+        "score": -0.5261040270015305,
+        "reason": "ml_normal"
+      },
+      "trend_check": {
+        "is_normal": true,
+        "reason": "normal_trend"
+      },
+      "anomaly_score": 0,
+      "is_anomaly": false,
+      "reasons": []
+    },
+    "if_in_octets": {
+      "value": 928634.6784452896,
+      "range_check": {
+        "is_normal": true,
+        "reason": "in_range"
+      },
+      "stat_check": {
+        "is_normal": false,
+        "reason": "extreme_5sigma",
+        "severity": "extreme"
+      },
+      "ml_check": {
+        "is_normal": false,
+        "score": -0.8212864790318445,
+        "reason": "ml_anomaly"
+      },
+      "trend_check": {
+        "is_normal": false,
+        "reason": "trend_zscore_53893.9"
+      },
+      "anomaly_score": 0.6,
+      "is_anomaly": true,
+      "reasons": [
+        "stat_extreme_5sigma",
+        "ml_score_-0.82",
+        "trend_trend_zscore_53893.9"
+      ]
+    },
+    "if_out_octets": {
+      "value": 509640.9797866008,
+      "range_check": {
+        "is_normal": true,
+        "reason": "in_range"
+      },
+      "stat_check": {
+        "is_normal": false,
+        "reason": "extreme_5sigma",
+        "severity": "extreme"
+      },
+      "ml_check": {
+        "is_normal": false,
+        "score": -0.7125151200370643,
+        "reason": "ml_anomaly"
+      },
+      "trend_check": {
+        "is_normal": false,
+        "reason": "trend_zscore_27915.7"
+      },
+      "anomaly_score": 0.6,
+      "is_anomaly": true,
+      "reasons": [
+        "stat_extreme_5sigma",
+        "ml_score_-0.71",
+        "trend_trend_zscore_27915.7"
+      ]
+    },
+    "if_in_errors": {
+      "value": 0.09586541890401593,
+      "range_check": {
+        "is_normal": true,
+        "reason": "in_range"
+      },
+      "stat_check": {
+        "is_normal": false,
+        "reason": "extreme_5sigma",
+        "severity": "extreme"
+      },
+      "ml_check": {
+        "is_normal": true,
+        "score": 0.0,
+        "reason": "no_model"
+      },
+      "trend_check": {
+        "is_normal": true,
+        "reason": "normal_trend"
+      },
+      "anomaly_score": 0.3,
+      "is_anomaly": false,
+      "reasons": []
+    },
+    "if_in_ucast_pkts": {
+      "value": 1056.329079429481,
+      "range_check": {
+        "is_normal": true,
+        "reason": "in_range"
+      },
+      "stat_check": {
+        "is_normal": false,
+        "reason": "extreme_5sigma",
+        "severity": "extreme"
+      },
+      "ml_check": {
+        "is_normal": false,
+        "score": -0.814645420698174,
+        "reason": "ml_anomaly"
+      },
+      "trend_check": {
+        "is_normal": false,
+        "reason": "trend_zscore_26961.3"
+      },
+      "anomaly_score": 0.6,
+      "is_anomaly": true,
+      "reasons": [
+        "stat_extreme_5sigma",
+        "ml_score_-0.81",
+        "trend_trend_zscore_26961.3"
+      ]
+    },
+    "icmp_rtt": {
+      "value": 1009.0357336619973,
+      "range_check": {
+        "is_normal": false,
+        "reason": "above_max_1000"
+      },
+      "stat_check": {
+        "is_normal": false,
+        "reason": "extreme_5sigma",
+        "severity": "extreme"
+      },
+      "ml_check": {
+        "is_normal": false,
+        "score": -0.7821840837295134,
+        "reason": "ml_anomaly"
+      },
+      "trend_check": {
+        "is_normal": false,
+        "reason": "trend_zscore_23.0"
+      },
+      "anomaly_score": 0.9999999999999999,
+      "is_anomaly": true,
+      "reasons": [
+        "range_above_max_1000",
+        "stat_extreme_5sigma",
+        "ml_score_-0.78",
+        "trend_trend_zscore_23.0"
+      ]
+    },
+    "tcp_connections": {
+      "value": 52.65650666384607,
+      "range_check": {
+        "is_normal": true,
+        "reason": "in_range"
+      },
+      "stat_check": {
+        "is_normal": true,
+        "reason": "within_3sigma",
+        "severity": "normal"
+      },
+      "ml_check": {
+        "is_normal": false,
+        "score": -0.7126960457164756,
+        "reason": "ml_anomaly"
+      },
+      "trend_check": {
+        "is_normal": false,
+        "reason": "trend_zscore_4.2"
+      },
+      "anomaly_score": 0.30000000000000004,
+      "is_anomaly": false,
+      "reasons": []
+    },
+    "combined": {
+      "score": -0.7528292149329178,
+      "is_anomaly": false,
+      "reasons": []
+    }
+  },
+  "anomaly_detected": true,
+  "anomaly_metrics": [
+    "if_in_octets",
+    "if_out_octets",
+    "if_in_ucast_pkts",
+    "icmp_rtt"
+  ],
+  "anomaly_count": 4,
+  "detection_method": "advanced_multi_layer"
+}
