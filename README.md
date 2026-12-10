@@ -19,7 +19,7 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-Open [http://localhost:5000](http://localhost:5000). To restrict access to your own machine, set `FLASK_CONFIG["host"]` to `127.0.0.1` in [config.py](config.py).
+Open [http://localhost:5000](http://localhost:5000). The development server listens on loopback with debug mode disabled. Runtime data is stored under `~/.opennms-dashboard` by default. Set `OPENNMS_DATA_DIR` to use a different directory. Models are trained in memory at startup using the available metric history. Grant the account running the dashboard read access to the RRD files.
 
 ## Project layout
 

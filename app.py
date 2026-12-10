@@ -5,11 +5,8 @@ import time  # ADDED: Import time module
 import json
 from datetime import datetime, timedelta
 import schedule
-from pathlib import Path
-import subprocess  # ADDED: Import subprocess module
-import pandas as pd  # ADDED: Import pandas module
 
-from config import FLASK_CONFIG
+from config import DETECTION_HISTORY, FLASK_CONFIG
 from detector import AnomalyDetector
 from collector import RRDCollector
 
@@ -20,7 +17,7 @@ app = Flask(__name__,
 app.config['SECRET_KEY'] = FLASK_CONFIG['secret_key']
 
 # FIX: Remove allow_unsafe_werkzeug parameter
-socketio = SocketIO(app, cors_allowed_origins="*", async_mode='threading')  # Changed to threading mode
+socketio = SocketIO(app, async_mode='threading')
 
 # Initialize components
 detector = AnomalyDetector()
@@ -31,6 +28,7 @@ latest_results = {}
 anomaly_history = []
 detection_running = False
 use_simulation = False
+operation_lock = threading.Lock()
 
 @app.route('/')
 def index():
@@ -40,20 +38,21 @@ def index():
 @app.route('/api/metrics/historical')
 def get_historical_metrics():
     """Get historical metrics data"""
-    hours = request.args.get('hours', default=24, type=int)
+    hours = request.args.get('hours', type=int) if 'hours' in request.args else 24
+    if not isinstance(hours, int) or not 1 <= hours <= 168:
+        return jsonify(success=False, error='hours must be an integer from 1 to 168'), 400
     
     try:
-        data = collector.collect_all_metrics(hours_back=hours)
+        with operation_lock:
+            data = collector.collect_all_metrics(hours_back=hours)
         return jsonify({
             'success': True,
             'data': data,
             'timestamp': datetime.now().isoformat()
         })
-    except Exception as e:
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
+    except Exception:
+        app.logger.exception('Dashboard request failed')
+        return jsonify(success=False, error='Dashboard request failed'), 500
 
 @app.route('/api/metrics/current')
 def get_current_metrics():
@@ -70,17 +69,16 @@ def get_current_metrics():
             'timestamp': datetime.now().isoformat(),
             'using_simulation': use_simulation
         })
-    except Exception as e:
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
+    except Exception:
+        app.logger.exception('Dashboard request failed')
+        return jsonify(success=False, error='Dashboard request failed'), 500
 
 @app.route('/api/anomalies/detect')
 def detect_anomalies():
     """Trigger anomaly detection manually"""
     try:
-        results = detector.run_detection_cycle(use_simulation=use_simulation)
+        with operation_lock:
+            results = detector.run_detection_cycle(use_simulation=use_simulation)
         
         if results:
             global latest_results
@@ -99,17 +97,15 @@ def detect_anomalies():
                 'error': 'Detection failed'
             }), 500
             
-    except Exception as e:
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
+    except Exception:
+        app.logger.exception('Dashboard request failed')
+        return jsonify(success=False, error='Dashboard request failed'), 500
 
 @app.route('/api/anomalies/history')
 def get_anomaly_history():
     """Get anomaly detection history"""
     try:
-        history_file = Path('data/detection_history.json')
+        history_file = DETECTION_HISTORY
         
         if history_file.exists():
             with open(history_file, 'r') as f:
@@ -122,35 +118,34 @@ def get_anomaly_history():
             'history': history[-100:],  # Last 100 entries
             'total': len(history)
         })
-    except Exception as e:
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
+    except Exception:
+        app.logger.exception('Dashboard request failed')
+        return jsonify(success=False, error='Dashboard request failed'), 500
 
 @app.route('/api/models/train', methods=['POST'])
 def train_models():
     """Train new anomaly detection models"""
     try:
-        success = detector.train_models()
+        with operation_lock:
+            success = detector.train_models()
         
         return jsonify({
             'success': success,
             'message': 'Models trained successfully' if success else 'Training failed'
         })
-    except Exception as e:
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
+    except Exception:
+        app.logger.exception('Dashboard request failed')
+        return jsonify(success=False, error='Dashboard request failed'), 500
 
 @app.route('/api/settings/simulation', methods=['POST'])
 def toggle_simulation():
     """Toggle attack simulation mode"""
     global use_simulation
     
-    data = request.get_json()
-    use_simulation = data.get('enabled', False)
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not isinstance(data.get('enabled'), bool):
+        return jsonify(success=False, error='enabled must be a JSON boolean'), 400
+    use_simulation = data['enabled']
     
     return jsonify({
         'success': True,
@@ -197,7 +192,8 @@ def run_detection_job():
     
     detection_running = True
     try:
-        results = detector.run_detection_cycle(use_simulation=use_simulation)
+        with operation_lock:
+            results = detector.run_detection_cycle(use_simulation=use_simulation)
         
         if results:
             latest_results = results
@@ -224,7 +220,8 @@ def scheduler_thread():
     
     # Initial model training
     print("Training initial models...")
-    detector.train_models()
+    with operation_lock:
+        detector.train_models()
     
     # Run initial detection
     run_detection_job()
@@ -255,5 +252,7 @@ if __name__ == '__main__':
         app,
         host=FLASK_CONFIG['host'],
         port=FLASK_CONFIG['port'],
-        debug=FLASK_CONFIG['debug']
+        debug=FLASK_CONFIG['debug'],
+        use_reloader=False,
+        allow_unsafe_werkzeug=True
     )

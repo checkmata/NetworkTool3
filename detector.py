@@ -3,15 +3,12 @@ import pandas as pd
 from sklearn.ensemble import IsolationForest
 from sklearn.preprocessing import RobustScaler, StandardScaler
 from sklearn.covariance import EllipticEnvelope
-import pickle
 import json
 import time
 from datetime import datetime, timedelta
-import warnings
-warnings.filterwarnings('ignore')
 from pathlib import Path
 
-from config import ANOMALY_CONFIG, MODELS_DIR, DATA_DIR
+from config import ANOMALY_CONFIG, DATA_DIR, DETECTION_HISTORY
 from collector import RRDCollector
 
 class AnomalyDetector:
@@ -35,7 +32,6 @@ class AnomalyDetector:
         }
         
         # Load existing models and learn from history
-        self.load_models()
         self.load_and_analyze_history()
         
     def load_and_analyze_history(self):
@@ -187,7 +183,6 @@ class AnomalyDetector:
                 }
                 
                 # Save models
-                self.save_metric_model(metric, iso_model, iso_scaler, stat_model)
                 
                 print(f"  ✓ Isolation Forest trained (contamination=0.03)")
                 if stat_model:
@@ -220,7 +215,6 @@ class AnomalyDetector:
                 
                 self.scalers['combined'] = comb_scaler
                 self.models['combined'] = {'iso': comb_model}
-                self.save_combined_model(comb_model, comb_scaler)
                 
                 print(f"  ✓ Combined model trained on {len(X_clean)} samples")
         
@@ -504,56 +498,6 @@ class AnomalyDetector:
         
         return anomalies
     
-    def save_metric_model(self, metric_name, iso_model, iso_scaler, stat_model):
-        """Save trained models for a metric"""
-        model_data = {
-            'iso_model': iso_model,
-            'iso_scaler': iso_scaler,
-            'stat_model': stat_model,
-            'saved_at': datetime.now().isoformat()
-        }
-        
-        model_path = MODELS_DIR / f"{metric_name}_advanced.pkl"
-        with open(model_path, 'wb') as f:
-            pickle.dump(model_data, f)
-    
-    def save_combined_model(self, model, scaler):
-        """Save combined model"""
-        model_data = {
-            'model': model,
-            'scaler': scaler,
-            'saved_at': datetime.now().isoformat()
-        }
-        
-        model_path = MODELS_DIR / "combined_advanced.pkl"
-        with open(model_path, 'wb') as f:
-            pickle.dump(model_data, f)
-    
-    def load_models(self):
-        """Load trained models"""
-        for metric in self.collector.metrics + ['combined']:
-            model_path = MODELS_DIR / f"{metric}_advanced.pkl"
-            
-            if model_path.exists():
-                try:
-                    with open(model_path, 'rb') as f:
-                        model_data = pickle.load(f)
-                    
-                    if metric == 'combined':
-                        self.models['combined'] = {'iso': model_data['model']}
-                        self.scalers['combined'] = model_data['scaler']
-                    else:
-                        self.models[metric] = {
-                            'iso': model_data['iso_model'],
-                            'stat': model_data['stat_model']
-                        }
-                        self.scalers[metric] = {'iso': model_data['iso_scaler']}
-                    
-                    print(f"Loaded advanced model for {metric}")
-                    
-                except Exception as e:
-                    print(f"Error loading model for {metric}: {str(e)}")
-    
     def run_detection_cycle(self, use_simulation=False):
         """Run advanced detection cycle"""
         print(f"\n{'='*60}")
@@ -625,7 +569,7 @@ class AnomalyDetector:
             json.dump(results, f, indent=2)
         
         # Update history
-        history_file = DATA_DIR / "detection_history_advanced.json"
+        history_file = DETECTION_HISTORY
         
         if history_file.exists():
             with open(history_file, 'r') as f:
@@ -639,8 +583,8 @@ class AnomalyDetector:
         if len(history) > 1000:
             history = history[-1000:]
         
-        with open(history_file, 'w') as f:
+        temporary_file = history_file.with_suffix('.tmp')
+        with temporary_file.open('w', encoding='utf-8') as f:
             json.dump(history, f, indent=2)
+        temporary_file.replace(history_file)
 
-# Singleton instance
-detector = AnomalyDetector()

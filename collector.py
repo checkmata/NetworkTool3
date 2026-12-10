@@ -1,3 +1,4 @@
+import math
 import subprocess
 import pandas as pd
 import numpy as np
@@ -22,7 +23,7 @@ class RRDCollector:
             # FIX: Use integer timestamps, not strings with decimals
             # Run rrdtool fetch command
             cmd = [
-                'sudo', 'rrdtool', 'fetch', rrd_path,
+                'rrdtool', 'fetch', rrd_path,
                 'AVERAGE', '-s', str(int(start_time)), '-e', str(int(end_time))
             ]
             
@@ -42,7 +43,7 @@ class RRDCollector:
             timestamps = []
             values = []
             
-            for line in lines[2:]:  # Skip first two header lines
+            for line in lines[1:]:  # The first line lists the data sources.
                 parts = line.strip().split(':')
                 if len(parts) == 2:
                     timestamp = parts[0].strip()
@@ -50,8 +51,10 @@ class RRDCollector:
                     
                     if timestamp and value != '-nan':
                         try:
-                            timestamps.append(int(timestamp))
-                            values.append(float(value))
+                            sample = float(value)
+                            if math.isfinite(sample):
+                                timestamps.append(int(timestamp))
+                                values.append(sample)
                         except ValueError:
                             continue
             
@@ -71,7 +74,7 @@ class RRDCollector:
         """Alternative method to fetch RRD data using lastupdate"""
         try:
             # Use rrdtool lastupdate to get current value
-            cmd_last = ['sudo', 'rrdtool', 'lastupdate', rrd_path]
+            cmd_last = ['rrdtool', 'lastupdate', rrd_path]
             result_last = subprocess.run(cmd_last, capture_output=True, text=True, timeout=30)
             
             if result_last.returncode != 0:
@@ -90,6 +93,9 @@ class RRDCollector:
                     timestamp = int(parts[0])
                     value = float(parts[1])
                     
+                    if not math.isfinite(value):
+                        return None
+
                     # Create a simple DataFrame with just the latest value
                     return pd.DataFrame({
                         'timestamp': [timestamp],

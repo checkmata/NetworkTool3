@@ -1,10 +1,11 @@
 import os
 from pathlib import Path
+from secrets import token_hex
 
 # Base paths
 BASE_DIR = Path(__file__).parent
-DATA_DIR = BASE_DIR / "data"
-MODELS_DIR = BASE_DIR / "models"
+DATA_DIR = Path(os.environ.get("OPENNMS_DATA_DIR", Path.home() / ".opennms-dashboard")).expanduser()
+DETECTION_HISTORY = DATA_DIR / "detection_history_advanced.json"
 STATIC_DIR = BASE_DIR / "static"
 TEMPLATES_DIR = BASE_DIR / "templates"
 
@@ -30,12 +31,12 @@ ANOMALY_CONFIG = {
 
 # Flask config
 FLASK_CONFIG = {
-    "host": "0.0.0.0",
+    "host": "127.0.0.1",
     "port": 5000,
-    "debug": True,
-    "secret_key": "your-secret-key-here"
+    "debug": False,
+    "secret_key": os.environ.get("OPENNMS_SECRET_KEY") or token_hex(32),
 }
 
 # Create directories
-for directory in [DATA_DIR, MODELS_DIR, STATIC_DIR / "css", STATIC_DIR / "js"]:
+for directory in [DATA_DIR]:
     directory.mkdir(parents=True, exist_ok=True)
