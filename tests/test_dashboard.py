@@ -30,7 +30,7 @@ class DashboardTests(unittest.TestCase):
     def test_history_reads_detection_output(self):
         with patch.object(self.dashboard.detector, "detect_anomalies_advanced", return_value={}):
             with patch.object(self.dashboard.detector.collector, "get_latest_data", return_value={"cpu_load": 1}):
-                self.assertEqual(self.client.get("/api/anomalies/detect").status_code, 200)
+                self.assertEqual(self.client.post("/api/anomalies/detect").status_code, 200)
         history = self.client.get("/api/anomalies/history").get_json()
         self.assertGreaterEqual(history["total"], 1)
         self.assertEqual(history["history"][-1]["data"], {"cpu_load": 1})

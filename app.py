@@ -73,7 +73,7 @@ def get_current_metrics():
         app.logger.exception('Dashboard request failed')
         return jsonify(success=False, error='Dashboard request failed'), 500
 
-@app.route('/api/anomalies/detect')
+@app.post('/api/anomalies/detect')
 def detect_anomalies():
     """Trigger anomaly detection manually"""
     try:
